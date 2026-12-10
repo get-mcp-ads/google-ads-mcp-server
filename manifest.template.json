@@ -2,8 +2,8 @@
   "manifest_version": "0.3",
   "name": "google-ads-mcp-server",
   "display_name": "Google Ads by getmcpads",
-  "version": "2.1.2",
-  "description": "Google Ads MCP server: 35 read tools, 13 opt-in preview-first writes.",
+  "version": "2.2.0",
+  "description": "Google Ads MCP server: 36 read tools, 22 opt-in preview-first writes.",
   "author": {
     "name": "getmcpads",
     "url": "https://www.getmcpads.com"
@@ -84,7 +84,7 @@
     "google_ads_enable_writes": {
       "type": "string",
       "title": "Google Ads Enable Writes",
-      "description": "Set to true to expose 13 write tools. Calls preview by default; confirm:true applies changes.",
+      "description": "Set to true to expose 22 write tools. Calls preview by default; confirm:true applies changes.",
       "required": false,
       "sensitive": false,
       "default": "false"

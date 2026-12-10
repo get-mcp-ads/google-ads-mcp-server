@@ -1,5 +1,16 @@
 # Changelog
 
+## 2.2.0 - 2026-12-10 - Ad previews, bidding and audience writes
+- Add `google_ads_get_ad_preview`, read-only. It draws an existing ad from its own assets: Performance Max asset groups, responsive search ads, Demand Gen image, carousel and video ads, responsive display ads and video ads. For an asset group it also returns Google's shareable preview page, which opens in a browser only. Shopping, hotel, app and Smart campaign ads say why there is nothing to draw.
+- Stop reporting the auction insights refusal as an authentication problem. Google answers 403 `METRIC_ACCESS_DENIED` to the `auction_insight_*` metrics, which are not publicly available. The error now has `isAuth: false` and points to the impression share metrics. The six catalog entries say so.
+- Remove the `videoViewsP25`, `videoViewsP50`, `videoViewsP75` and `videoViewsP100` metrics. `metrics.video_quartile_pNN` does not exist in the API; the `_rate` quartile metrics remain.
+- `google_ads_get_search_terms` with `reportType: campaign_search_term_insight` no longer selects `metrics.cost_micros`, which Google refuses for that resource.
+- Retry a read once with a new access token when Google answers 401, and renew the access token five minutes before it expires instead of one. A refused refresh token is still reported once and never retried.
+- Add nine write tools, registered only with `GOOGLE_ADS_ENABLE_WRITES=true`. Each previews first and applies only with `confirm: true` and the matching `expectedPlanHash`: `google_ads_create_conversion_action`, `google_ads_create_user_list`, `google_ads_create_custom_audience`, `google_ads_dismiss_recommendations`, `google_ads_create_seasonality_adjustment`, `google_ads_create_data_exclusion`, `google_ads_remove_bidding_adjustments`, `google_ads_set_budget_network_priorities` and `google_ads_update_bidding_target`. The bidding target tool writes the field of the strategy already in place and never switches the strategy.
+- `google_ads_apply_plan` accepts portfolio bid strategies, shared negative keyword lists and their campaign links, asset group signals, audiences, ad group assets and campaign conversion goals. The goals Google creates with each campaign can only be updated. A location or language criterion given as a bare constant is rewritten into the object Google expects.
+- Write refusals are conclusive: a 4xx reply, or a failure before the request is sent, returns `outcome: "rejected"` with nothing applied. A quota refusal returns `outcome: "rate_limited"` with the time to send the same request again. An ambiguous reply to a simple status, name, schedule or budget update is settled by reading the entities back, never by sending the write again.
+- Google's error details, such as the minimum budget it accepts, are kept in write errors. The `testAccountOnly` description now says it applies only to accounts Google flags as test accounts.
+
 ## 2.1.2 - 2026-11-08 - Maintainer metadata update
 - List the getmcpads team as maintainer in `package.json`, the README and `SOURCE_SYNC.md`.
 - No change to tools, parameters, descriptions or runtime behaviour.

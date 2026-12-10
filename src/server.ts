@@ -11,7 +11,7 @@ import { logger } from "./core/logger.js";
 import { assertAccountAllowed } from "./core/account-scope.js";
 import { formatMcpToolError } from "./core/errors.js";
 
-export const PACKAGE_VERSION = "2.1.2";
+export const PACKAGE_VERSION = "2.2.0";
 
 /**
  * Refuse a `customerId` outside GOOGLE_ADS_ACCOUNT_IDS before the tool runs.

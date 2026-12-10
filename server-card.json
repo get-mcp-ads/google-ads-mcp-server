@@ -1,8 +1,8 @@
 {
   "serverInfo": {
     "name": "@getmcpads/google-ads-mcp-server",
-    "title": "Google Ads MCP server: 35 read tools, 13 opt-in preview-first writes.",
-    "version": "2.1.2",
+    "title": "Google Ads MCP server: 36 read tools, 22 opt-in preview-first writes.",
+    "version": "2.2.0",
     "websiteUrl": "https://www.getmcpads.com/tools/google-ads",
     "icons": [
       {
@@ -3336,6 +3336,80 @@
       }
     },
     {
+      "name": "google_ads_get_ad_preview",
+      "title": "google ads get ad preview",
+      "description": "Show how a Google Ads ad looks, built from its own assets: Performance Max asset groups, responsive search ads, Demand Gen (image, carousel, video) ads, responsive display ads and video ads. Returns the creative pieces (headlines, descriptions, images, logo, YouTube videos, call to action, display URL) ready to draw. For a Performance Max asset group it also returns Google's shareable preview page, which opens only in a browser. Changes nothing.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "customerId": {
+            "type": "string",
+            "pattern": "^\\d[\\d-]*\\d$",
+            "description": "Google Ads customer that owns the ad"
+          },
+          "assetGroupId": {
+            "description": "Performance Max asset group ID. Provide this or adId.",
+            "type": "string",
+            "pattern": "^\\d+$"
+          },
+          "adId": {
+            "description": "Ad ID (the number after ~ in adGroupAds/<adGroupId>~<adId>). Provide this or assetGroupId.",
+            "type": "string",
+            "pattern": "^\\d+$"
+          }
+        },
+        "required": [
+          "customerId"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "result": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {},
+                "additionalProperties": {}
+              },
+              {
+                "type": "array",
+                "items": {}
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Original tool result: parsed JSON when the text is JSON, otherwise the text or multiple MCP content blocks. Provider fields depend on the selected query."
+          }
+        },
+        "required": [
+          "result"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
       "name": "google_ads_get_video_upload",
       "title": "google ads get video upload",
       "description": "Read the processing state and YouTube video ID of one Google Ads upload in the selected customer. Use only the returned videoId after state=PROCESSED. This is a read; it does not upload again.",
@@ -3443,7 +3517,7 @@
             "pattern": "^[\\d-]+$"
           },
           "testAccountOnly": {
-            "description": "Require customer.test_account=true before writing. Always use true for sandbox acceptance.",
+            "description": "Only for accounts Google flags test_account (under a test manager). An ordinary account used for tests is not one.",
             "type": "boolean"
           },
           "confirm": {
@@ -3568,7 +3642,7 @@
             "pattern": "^[\\d-]+$"
           },
           "testAccountOnly": {
-            "description": "Require customer.test_account=true before writing. Always use true for sandbox acceptance.",
+            "description": "Only for accounts Google flags test_account (under a test manager). An ordinary account used for tests is not one.",
             "type": "boolean"
           },
           "confirm": {
@@ -3590,6 +3664,1332 @@
           "customerId",
           "currency",
           "uploadId"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "result": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {},
+                "additionalProperties": {}
+              },
+              {
+                "type": "array",
+                "items": {}
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Original tool result: parsed JSON when the text is JSON, otherwise the text or multiple MCP content blocks. Provider fields depend on the selected query."
+          }
+        },
+        "required": [
+          "result"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": true
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "google_ads_create_conversion_action",
+      "title": "google ads create conversion action",
+      "description": "Create a WEBPAGE conversion action for a website tag (gtag) in the selected customer, then read back its tag snippet: sendTo (AW-ID/label) is what the site fires. Google has no paused state for conversion actions: it is created ENABLED and secondary (outside bidding) unless primaryForGoal is true. Installs no website code and uploads no conversion. The customer must hold its own conversions (not a manager's cross-account tracking). Preview returns planHash; validateOnly asks Google; confirm requires the matching expectedPlanHash. No automatic retry: after an uncertain result, look the name up with google_ads_get_conversion_actions.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "customerId": {
+            "type": "string",
+            "pattern": "^[\\d-]+$",
+            "description": "Selected Google Ads customer ID, not the manager account."
+          },
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$",
+            "description": "Actual account currency as a three-letter ISO code; verified natively before writes."
+          },
+          "loginCustomerId": {
+            "description": "Optional MCC ID; defaults to the selected account's inferred manager.",
+            "type": "string",
+            "pattern": "^[\\d-]+$"
+          },
+          "testAccountOnly": {
+            "description": "Only for accounts Google flags test_account (under a test manager). An ordinary account used for tests is not one.",
+            "type": "boolean"
+          },
+          "validateOnly": {
+            "description": "Ask Google to validate without applying. Takes priority over confirm.",
+            "type": "boolean"
+          },
+          "confirm": {
+            "description": "Apply only when true and expectedPlanHash matches the exact preview.",
+            "type": "boolean"
+          },
+          "expectedPlanHash": {
+            "description": "SHA-256 planHash from the preview of this exact payload, required for application.",
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "description": "Exact conversion action name, unique in this customer."
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "SIGNUP",
+              "LEAD",
+              "SUBMIT_LEAD_FORM",
+              "PURCHASE",
+              "SUBSCRIBE_PAID",
+              "BEGIN_CHECKOUT",
+              "PAGE_VIEW",
+              "CONTACT",
+              "DEFAULT"
+            ],
+            "description": "Native conversion category, for example SIGNUP for an account creation."
+          },
+          "countingType": {
+            "default": "ONE_PER_CLICK",
+            "description": "ONE_PER_CLICK counts one conversion per ad click, the usual choice for sign-ups and leads.",
+            "type": "string",
+            "enum": [
+              "ONE_PER_CLICK",
+              "MANY_PER_CLICK"
+            ]
+          },
+          "primaryForGoal": {
+            "default": false,
+            "description": "True makes the action primary, so campaigns bidding on its category optimize for it. False keeps it secondary: reported in All conversions, outside bidding.",
+            "type": "boolean"
+          },
+          "defaultValue": {
+            "description": "Optional default conversion value in major units of currency.",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1000000
+          }
+        },
+        "required": [
+          "customerId",
+          "currency",
+          "name",
+          "category"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "result": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {},
+                "additionalProperties": {}
+              },
+              {
+                "type": "array",
+                "items": {}
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Original tool result: parsed JSON when the text is JSON, otherwise the text or multiple MCP content blocks. Provider fields depend on the selected query."
+          }
+        },
+        "required": [
+          "result"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": true
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "google_ads_create_user_list",
+      "title": "google ads create user list",
+      "description": "Create a Google Ads user list (audience segment) in the selected customer: website visitors from URL rules on the account's Google tag, an empty Customer Match (CRM) list, a combination of existing lists (ALL, ANY, NONE) or a Demand Gen lookalike. Use it by resource name in google_ads_apply_plan: adGroupCriterion.userList on Search and Display (negative:true excludes), or an Audience userList segment for Demand Gen groups and Performance Max signals. A list serves only once Google counts enough active members. Preview returns planHash; validateOnly asks Google; confirm requires the matching expectedPlanHash. No automatic retry: after an uncertain result, read user_list by name with google_ads_run_gaql.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "customerId": {
+            "type": "string",
+            "pattern": "^[\\d-]+$",
+            "description": "Selected Google Ads customer ID, not the manager account."
+          },
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$",
+            "description": "Actual account currency as a three-letter ISO code; verified natively before writes."
+          },
+          "loginCustomerId": {
+            "description": "Optional MCC ID; defaults to the selected account's inferred manager.",
+            "type": "string",
+            "pattern": "^[\\d-]+$"
+          },
+          "testAccountOnly": {
+            "description": "Only for accounts Google flags test_account (under a test manager). An ordinary account used for tests is not one.",
+            "type": "boolean"
+          },
+          "validateOnly": {
+            "description": "Ask Google to validate without applying. Takes priority over confirm.",
+            "type": "boolean"
+          },
+          "confirm": {
+            "description": "Apply only when true and expectedPlanHash matches the exact preview.",
+            "type": "boolean"
+          },
+          "expectedPlanHash": {
+            "description": "SHA-256 planHash from the preview of this exact payload, required for application.",
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 255,
+            "description": "Unique user list name in this customer."
+          },
+          "description": {
+            "description": "Optional description of the list.",
+            "type": "string",
+            "maxLength": 1000
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "website_visitors",
+              "customer_match",
+              "combined",
+              "lookalike"
+            ],
+            "description": "website_visitors: rule on the URLs seen by the account's Google tag. customer_match: an empty CRM-based list; this server does not upload its members. combined: ALL, ANY or NONE of existing lists. lookalike: Demand Gen segment grown from seed lists."
+          },
+          "membershipLifeSpanDays": {
+            "description": "Days a member stays on the list after their last addition (website visitors 30 by default, customer match 540).",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 540
+          },
+          "urlRules": {
+            "description": "website_visitors: URL rules of the visitors to include.",
+            "minItems": 1,
+            "maxItems": 10,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "operator": {
+                  "type": "string",
+                  "enum": [
+                    "CONTAINS",
+                    "EQUALS",
+                    "STARTS_WITH",
+                    "ENDS_WITH",
+                    "NOT_CONTAINS",
+                    "NOT_EQUALS",
+                    "NOT_STARTS_WITH",
+                    "NOT_ENDS_WITH"
+                  ],
+                  "description": "Native string operator applied to the visited page URL."
+                },
+                "value": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 1000,
+                  "description": "URL fragment or full URL, for example example.com/pricing."
+                }
+              },
+              "required": [
+                "operator",
+                "value"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "urlMatch": {
+            "description": "website_visitors: ALL requires every URL rule (default), ANY accepts one of them.",
+            "type": "string",
+            "enum": [
+              "ALL",
+              "ANY"
+            ]
+          },
+          "excludeUrlRules": {
+            "description": "website_visitors: URL rules of visitors to leave out, for example the confirmation page.",
+            "minItems": 1,
+            "maxItems": 10,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "operator": {
+                  "type": "string",
+                  "enum": [
+                    "CONTAINS",
+                    "EQUALS",
+                    "STARTS_WITH",
+                    "ENDS_WITH",
+                    "NOT_CONTAINS",
+                    "NOT_EQUALS",
+                    "NOT_STARTS_WITH",
+                    "NOT_ENDS_WITH"
+                  ],
+                  "description": "Native string operator applied to the visited page URL."
+                },
+                "value": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 1000,
+                  "description": "URL fragment or full URL, for example example.com/pricing."
+                }
+              },
+              "required": [
+                "operator",
+                "value"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "lookbackWindowDays": {
+            "description": "website_visitors: only visits in the last N days count.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 540
+          },
+          "prepopulate": {
+            "description": "website_visitors: true asks Google to add matching visitors of the last 30 days (Display only).",
+            "type": "boolean"
+          },
+          "uploadKeyType": {
+            "description": "customer_match: CONTACT_INFO for hashed emails and phones, CRM_ID for your own user IDs.",
+            "type": "string",
+            "enum": [
+              "CONTACT_INFO",
+              "CRM_ID"
+            ]
+          },
+          "rules": {
+            "description": "combined: rules ANDed together, each one an operator over existing lists.",
+            "minItems": 1,
+            "maxItems": 10,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "operator": {
+                  "type": "string",
+                  "enum": [
+                    "ALL",
+                    "ANY",
+                    "NONE"
+                  ],
+                  "description": "ALL: on every list. ANY: on at least one. NONE: on none of them."
+                },
+                "userListIds": {
+                  "minItems": 1,
+                  "maxItems": 20,
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^\\d+$"
+                  },
+                  "description": "Numeric IDs of existing user lists in this customer."
+                }
+              },
+              "required": [
+                "operator",
+                "userListIds"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "seedUserListIds": {
+            "description": "lookalike: numeric IDs of the first-party seed lists.",
+            "minItems": 1,
+            "maxItems": 10,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^\\d+$"
+            }
+          },
+          "expansionLevel": {
+            "description": "lookalike: size of the segment, from closest to broadest.",
+            "type": "string",
+            "enum": [
+              "NARROW",
+              "BALANCED",
+              "BROAD"
+            ]
+          },
+          "countryCodes": {
+            "description": "lookalike: two-letter countries of the segment.",
+            "minItems": 1,
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Z]{2}$"
+            }
+          }
+        },
+        "required": [
+          "customerId",
+          "currency",
+          "name",
+          "kind"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "result": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {},
+                "additionalProperties": {}
+              },
+              {
+                "type": "array",
+                "items": {}
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Original tool result: parsed JSON when the text is JSON, otherwise the text or multiple MCP content blocks. Provider fields depend on the selected query."
+          }
+        },
+        "required": [
+          "result"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": true
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "google_ads_create_custom_audience",
+      "title": "google ads create custom audience",
+      "description": "Create a custom segment (CustomAudience) from keywords, URLs and Android apps in the selected customer. Use it by resource name in google_ads_apply_plan: adGroupCriterion.customAudience on Display, or an Audience customAudience segment for Demand Gen groups and Performance Max signals. Preview returns planHash; validateOnly asks Google; confirm requires the matching expectedPlanHash. No automatic retry: after an uncertain result, read custom_audience by name with google_ads_run_gaql.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "customerId": {
+            "type": "string",
+            "pattern": "^[\\d-]+$",
+            "description": "Selected Google Ads customer ID, not the manager account."
+          },
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$",
+            "description": "Actual account currency as a three-letter ISO code; verified natively before writes."
+          },
+          "loginCustomerId": {
+            "description": "Optional MCC ID; defaults to the selected account's inferred manager.",
+            "type": "string",
+            "pattern": "^[\\d-]+$"
+          },
+          "testAccountOnly": {
+            "description": "Only for accounts Google flags test_account (under a test manager). An ordinary account used for tests is not one.",
+            "type": "boolean"
+          },
+          "validateOnly": {
+            "description": "Ask Google to validate without applying. Takes priority over confirm.",
+            "type": "boolean"
+          },
+          "confirm": {
+            "description": "Apply only when true and expectedPlanHash matches the exact preview.",
+            "type": "boolean"
+          },
+          "expectedPlanHash": {
+            "description": "SHA-256 planHash from the preview of this exact payload, required for application.",
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 255,
+            "description": "Unique custom segment name in this customer."
+          },
+          "description": {
+            "description": "Optional description of the segment.",
+            "type": "string",
+            "maxLength": 1000
+          },
+          "type": {
+            "default": "AUTO",
+            "description": "AUTO lets Google read the members as interests or intent; SEARCH matches people by what they searched on Google.",
+            "type": "string",
+            "enum": [
+              "AUTO",
+              "SEARCH"
+            ]
+          },
+          "keywords": {
+            "description": "Keywords or phrases of the people to reach, at most 10 words each.",
+            "maxItems": 100,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            }
+          },
+          "urls": {
+            "description": "Web pages whose content these people are interested in.",
+            "maxItems": 100,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 2048,
+              "format": "starts_with",
+              "pattern": "^http.*"
+            }
+          },
+          "apps": {
+            "description": "Android package names of apps these people use.",
+            "maxItems": 100,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Za-z]\\w*(\\.[A-Za-z]\\w*)+$"
+            }
+          }
+        },
+        "required": [
+          "customerId",
+          "currency",
+          "name"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "result": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {},
+                "additionalProperties": {}
+              },
+              {
+                "type": "array",
+                "items": {}
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Original tool result: parsed JSON when the text is JSON, otherwise the text or multiple MCP content blocks. Provider fields depend on the selected query."
+          }
+        },
+        "required": [
+          "result"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": true
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "google_ads_dismiss_recommendations",
+      "title": "google ads dismiss recommendations",
+      "description": "Dismiss recommendations on Google Ads' Recommendations page for the selected customer, as its Dismiss button does: nothing in the campaigns changes, the recommendations leave the page and the optimization score is recalculated. Up to 100 at once, from google_ads_get_recommendations. Preview returns planHash; confirm requires the matching expectedPlanHash. Google may show a similar recommendation again later.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "customerId": {
+            "type": "string",
+            "pattern": "^[\\d-]+$",
+            "description": "Selected Google Ads customer ID, not the manager account."
+          },
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$",
+            "description": "Actual account currency as a three-letter ISO code; verified natively before writes."
+          },
+          "loginCustomerId": {
+            "description": "Optional MCC ID; defaults to the selected account's inferred manager.",
+            "type": "string",
+            "pattern": "^[\\d-]+$"
+          },
+          "testAccountOnly": {
+            "description": "Only for accounts Google flags test_account (under a test manager). An ordinary account used for tests is not one.",
+            "type": "boolean"
+          },
+          "confirm": {
+            "description": "Apply only when true and expectedPlanHash matches the exact preview.",
+            "type": "boolean"
+          },
+          "expectedPlanHash": {
+            "description": "SHA-256 planHash from the preview of this exact payload, required for application.",
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "resourceNames": {
+            "minItems": 1,
+            "maxItems": 100,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^customers\\/\\d{10}\\/recommendations\\/[A-Za-z0-9_~.-]{1,200}$"
+            },
+            "description": "Recommendation resource names from google_ads_get_recommendations, all of this customer."
+          }
+        },
+        "required": [
+          "customerId",
+          "currency",
+          "resourceNames"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "result": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {},
+                "additionalProperties": {}
+              },
+              {
+                "type": "array",
+                "items": {}
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Original tool result: parsed JSON when the text is JSON, otherwise the text or multiple MCP content blocks. Provider fields depend on the selected query."
+          }
+        },
+        "required": [
+          "result"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": true
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "google_ads_create_seasonality_adjustment",
+      "title": "google ads create seasonality adjustment",
+      "description": "Tell Smart Bidding to expect a short change in conversion rate (a sale, a holiday, a launch), as Google Ads' Tools > Advanced bid adjustments > Seasonality adjustments does. Forward looking: start and end in the future, at most 14 days, ideally 1 to 7. Applies to listed campaigns (any type Google accepts, Performance Max included) or to every campaign of a channel (SEARCH, SHOPPING, DISPLAY, DEMAND_GEN in beta). Google applies it to Target CPA and Target ROAS on Search, Shopping, Display and Demand Gen, and to every bid strategy on Performance Max. Not in a manager account. Preview returns planHash; validateOnly asks Google; confirm requires the matching expectedPlanHash. List existing ones with google_ads_run_gaql FROM bidding_seasonality_adjustment.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "customerId": {
+            "type": "string",
+            "pattern": "^[\\d-]+$",
+            "description": "Selected Google Ads customer ID, not the manager account."
+          },
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$",
+            "description": "Actual account currency as a three-letter ISO code; verified natively before writes."
+          },
+          "loginCustomerId": {
+            "description": "Optional MCC ID; defaults to the selected account's inferred manager.",
+            "type": "string",
+            "pattern": "^[\\d-]+$"
+          },
+          "testAccountOnly": {
+            "description": "Only for accounts Google flags test_account (under a test manager). An ordinary account used for tests is not one.",
+            "type": "boolean"
+          },
+          "validateOnly": {
+            "description": "Ask Google to validate without applying. Takes priority over confirm.",
+            "type": "boolean"
+          },
+          "confirm": {
+            "description": "Apply only when true and expectedPlanHash matches the exact preview.",
+            "type": "boolean"
+          },
+          "expectedPlanHash": {
+            "description": "SHA-256 planHash from the preview of this exact payload, required for application.",
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 255,
+            "description": "Unique name, as it will show in Google Ads' Advanced bid adjustments."
+          },
+          "description": {
+            "description": "Optional description shown with the adjustment in Google Ads.",
+            "type": "string",
+            "maxLength": 2048
+          },
+          "start": {
+            "type": "string",
+            "description": "First moment covered, \"YYYY-MM-DD\" or \"YYYY-MM-DD HH:mm:ss\", in the account's time zone."
+          },
+          "end": {
+            "type": "string",
+            "description": "End, exclusive: the day after the last day, \"YYYY-MM-DD\" or \"YYYY-MM-DD HH:mm:ss\". At most 14 days after start."
+          },
+          "campaignIds": {
+            "description": "Campaigns it applies to (numeric IDs of this customer). Use this or channels, not both.",
+            "minItems": 1,
+            "maxItems": 2000,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^\\d{1,20}$"
+            }
+          },
+          "channels": {
+            "description": "Every campaign of these types in the account. Google accepts SEARCH, SHOPPING, DISPLAY, DEMAND_GEN (DEMAND_GEN in beta). For Performance Max, list its campaigns in campaignIds. Use this or campaignIds, not both.",
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "SEARCH",
+                "SHOPPING",
+                "DISPLAY",
+                "DEMAND_GEN"
+              ]
+            }
+          },
+          "devices": {
+            "description": "Devices it applies to; all devices when omitted.",
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "MOBILE",
+                "DESKTOP",
+                "TABLET"
+              ]
+            }
+          },
+          "conversionRateModifier": {
+            "type": "number",
+            "minimum": 0.1,
+            "maximum": 10,
+            "description": "Expected change of the conversion rate, as a multiplier: 1.3 for +30%, 0.7 for -30%. Between 0.1 and 10."
+          }
+        },
+        "required": [
+          "customerId",
+          "currency",
+          "name",
+          "start",
+          "end",
+          "conversionRateModifier"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "result": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {},
+                "additionalProperties": {}
+              },
+              {
+                "type": "array",
+                "items": {}
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Original tool result: parsed JSON when the text is JSON, otherwise the text or multiple MCP content blocks. Provider fields depend on the selected query."
+          }
+        },
+        "required": [
+          "result"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": true
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "google_ads_create_data_exclusion",
+      "title": "google ads create data exclusion",
+      "description": "Tell Smart Bidding to ignore the conversion data of a period that was wrong (a tracking outage, a broken checkout, a test), as Google Ads' Tools > Advanced bid adjustments > Data exclusions does. Backward looking: it may start in the past; at most 14 days. Applies to listed campaigns or to every campaign of a channel (SEARCH, SHOPPING, DISPLAY). At most 500 active per account; not in a manager account. Preview returns planHash; validateOnly asks Google; confirm requires the matching expectedPlanHash. List existing ones with google_ads_run_gaql FROM bidding_data_exclusion.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "customerId": {
+            "type": "string",
+            "pattern": "^[\\d-]+$",
+            "description": "Selected Google Ads customer ID, not the manager account."
+          },
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$",
+            "description": "Actual account currency as a three-letter ISO code; verified natively before writes."
+          },
+          "loginCustomerId": {
+            "description": "Optional MCC ID; defaults to the selected account's inferred manager.",
+            "type": "string",
+            "pattern": "^[\\d-]+$"
+          },
+          "testAccountOnly": {
+            "description": "Only for accounts Google flags test_account (under a test manager). An ordinary account used for tests is not one.",
+            "type": "boolean"
+          },
+          "validateOnly": {
+            "description": "Ask Google to validate without applying. Takes priority over confirm.",
+            "type": "boolean"
+          },
+          "confirm": {
+            "description": "Apply only when true and expectedPlanHash matches the exact preview.",
+            "type": "boolean"
+          },
+          "expectedPlanHash": {
+            "description": "SHA-256 planHash from the preview of this exact payload, required for application.",
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 255,
+            "description": "Unique name, as it will show in Google Ads' Advanced bid adjustments."
+          },
+          "description": {
+            "description": "Optional description shown with the adjustment in Google Ads.",
+            "type": "string",
+            "maxLength": 2048
+          },
+          "start": {
+            "type": "string",
+            "description": "First moment covered, \"YYYY-MM-DD\" or \"YYYY-MM-DD HH:mm:ss\", in the account's time zone."
+          },
+          "end": {
+            "type": "string",
+            "description": "End, exclusive: the day after the last day, \"YYYY-MM-DD\" or \"YYYY-MM-DD HH:mm:ss\". At most 14 days after start."
+          },
+          "campaignIds": {
+            "description": "Campaigns it applies to (numeric IDs of this customer). Use this or channels, not both.",
+            "minItems": 1,
+            "maxItems": 2000,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^\\d{1,20}$"
+            }
+          },
+          "channels": {
+            "description": "Every campaign of these types in the account. Google accepts SEARCH, SHOPPING, DISPLAY. For Performance Max, list its campaigns in campaignIds. Use this or campaignIds, not both.",
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "SEARCH",
+                "SHOPPING",
+                "DISPLAY"
+              ]
+            }
+          },
+          "devices": {
+            "description": "Devices it applies to; all devices when omitted.",
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "MOBILE",
+                "DESKTOP",
+                "TABLET"
+              ]
+            }
+          }
+        },
+        "required": [
+          "customerId",
+          "currency",
+          "name",
+          "start",
+          "end"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "result": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {},
+                "additionalProperties": {}
+              },
+              {
+                "type": "array",
+                "items": {}
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Original tool result: parsed JSON when the text is JSON, otherwise the text or multiple MCP content blocks. Provider fields depend on the selected query."
+          }
+        },
+        "required": [
+          "result"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": true
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "google_ads_remove_bidding_adjustments",
+      "title": "google ads remove bidding adjustments",
+      "description": "Remove seasonality adjustments or data exclusions of the selected customer, as their Remove action in Google Ads does: Smart Bidding stops applying them. Up to 100 at once. Preview returns planHash; validateOnly asks Google; confirm requires the matching expectedPlanHash.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "customerId": {
+            "type": "string",
+            "pattern": "^[\\d-]+$",
+            "description": "Selected Google Ads customer ID, not the manager account."
+          },
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$",
+            "description": "Actual account currency as a three-letter ISO code; verified natively before writes."
+          },
+          "loginCustomerId": {
+            "description": "Optional MCC ID; defaults to the selected account's inferred manager.",
+            "type": "string",
+            "pattern": "^[\\d-]+$"
+          },
+          "testAccountOnly": {
+            "description": "Only for accounts Google flags test_account (under a test manager). An ordinary account used for tests is not one.",
+            "type": "boolean"
+          },
+          "validateOnly": {
+            "description": "Ask Google to validate without applying. Takes priority over confirm.",
+            "type": "boolean"
+          },
+          "confirm": {
+            "description": "Apply only when true and expectedPlanHash matches the exact preview.",
+            "type": "boolean"
+          },
+          "expectedPlanHash": {
+            "description": "SHA-256 planHash from the preview of this exact payload, required for application.",
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "resourceNames": {
+            "minItems": 1,
+            "maxItems": 100,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^customers\\/(\\d{10})\\/(biddingSeasonalityAdjustments|biddingDataExclusions)\\/\\d{1,20}$"
+            },
+            "description": "Resource names of seasonality adjustments or data exclusions of this customer, from google_ads_run_gaql."
+          }
+        },
+        "required": [
+          "customerId",
+          "currency",
+          "resourceNames"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "result": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {},
+                "additionalProperties": {}
+              },
+              {
+                "type": "array",
+                "items": {}
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Original tool result: parsed JSON when the text is JSON, otherwise the text or multiple MCP content blocks. Provider fields depend on the selected query."
+          }
+        },
+        "required": [
+          "result"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": true
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "google_ads_set_budget_network_priorities",
+      "title": "google ads set budget network priorities",
+      "description": "Set which networks a campaign budget pays for first, as Google Ads' budget network priorities do (API v26.1). Google's own channels stay on the primary tier; networks listed in secondary (search partners, Display) are served only from what is left, and on Performance Max and Search each can be capped at a share of the budget, 0% to turn it off. Performance Max, Search and Demand Gen daily budgets only; not on custom-period budgets. Replaces this budget's priorities for the campaign's type; reset:true goes back to the account's defaults. Preview reads the campaign, its budget, the campaigns sharing it and the current priorities, and returns planHash; validateOnly asks Google; confirm requires the matching expectedPlanHash. Read them back with google_ads_run_gaql: SELECT campaign_budget.budget_network_settings.settings FROM campaign_budget.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "customerId": {
+            "type": "string",
+            "pattern": "^[\\d-]+$",
+            "description": "Selected Google Ads customer ID, not the manager account."
+          },
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$",
+            "description": "Actual account currency as a three-letter ISO code; verified natively before writes."
+          },
+          "loginCustomerId": {
+            "description": "Optional MCC ID; defaults to the selected account's inferred manager.",
+            "type": "string",
+            "pattern": "^[\\d-]+$"
+          },
+          "testAccountOnly": {
+            "description": "Only for accounts Google flags test_account (under a test manager). An ordinary account used for tests is not one.",
+            "type": "boolean"
+          },
+          "validateOnly": {
+            "description": "Ask Google to validate without applying. Takes priority over confirm.",
+            "type": "boolean"
+          },
+          "confirm": {
+            "description": "Apply only when true and expectedPlanHash matches the exact preview.",
+            "type": "boolean"
+          },
+          "expectedPlanHash": {
+            "description": "SHA-256 planHash from the preview of this exact payload, required for application.",
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "campaignId": {
+            "type": "string",
+            "pattern": "^\\d{1,20}$",
+            "description": "Campaign whose budget gets the priorities (numeric ID of this customer). The setting lives on the budget: a shared budget carries it for every campaign of the same type on it."
+          },
+          "secondary": {
+            "description": "Networks served only from what Google's own channels (Search, YouTube, Gmail, Discover, Maps) leave of the budget. An empty list puts every network on the same tier. Performance Max and Search accept SEARCH_PARTNER and GOOGLE_DISPLAY; Demand Gen accepts GOOGLE_DISPLAY.",
+            "maxItems": 2,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "SEARCH_PARTNER",
+                "GOOGLE_DISPLAY"
+              ]
+            }
+          },
+          "caps": {
+            "description": "Share of the whole budget a lower-priority network may spend at most, in percent (10 = 10%, 0 = never). Only for networks listed in secondary; Performance Max and Search only, Google refuses caps on Demand Gen.",
+            "type": "object",
+            "properties": {
+              "SEARCH_PARTNER": {
+                "description": "Cap of search partners, in percent of the budget.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "GOOGLE_DISPLAY": {
+                "description": "Cap of the Display network, in percent of the budget.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              }
+            },
+            "additionalProperties": false
+          },
+          "reset": {
+            "description": "true removes this budget's priorities: the account's defaults apply again. Use instead of secondary and caps.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "customerId",
+          "currency",
+          "campaignId"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "result": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {},
+                "additionalProperties": {}
+              },
+              {
+                "type": "array",
+                "items": {}
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Original tool result: parsed JSON when the text is JSON, otherwise the text or multiple MCP content blocks. Provider fields depend on the selected query."
+          }
+        },
+        "required": [
+          "result"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": true
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "google_ads_update_bidding_target",
+      "title": "google ads update bidding target",
+      "description": "Change the target CPA or target ROAS Smart Bidding aims for, on a campaign, an ad group override or a portfolio bid strategy, as editing the target in Google Ads does. The target goes in the field of the strategy already in place (Target CPA, Maximize conversions, Target ROAS, Maximize conversion value); the tool never switches the bid strategy and refuses a target that does not fit it. targetCpa is in the account currency, targetRoasPercent in percent (350 = 350%); clearTarget removes an optional target or an ad group override. A campaign on a portfolio strategy is changed through biddingStrategyId. Preview reads the current target, the strategy and the campaigns concerned, shows the change in percent and flags changes above 20%, which Smart Bidding needs time to absorb; it returns planHash. validateOnly asks Google; confirm requires the matching expectedPlanHash, then reads the target back.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "customerId": {
+            "type": "string",
+            "pattern": "^[\\d-]+$",
+            "description": "Selected Google Ads customer ID, not the manager account."
+          },
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$",
+            "description": "Actual account currency as a three-letter ISO code; verified natively before writes."
+          },
+          "loginCustomerId": {
+            "description": "Optional MCC ID; defaults to the selected account's inferred manager.",
+            "type": "string",
+            "pattern": "^[\\d-]+$"
+          },
+          "testAccountOnly": {
+            "description": "Only for accounts Google flags test_account (under a test manager). An ordinary account used for tests is not one.",
+            "type": "boolean"
+          },
+          "validateOnly": {
+            "description": "Ask Google to validate without applying. Takes priority over confirm.",
+            "type": "boolean"
+          },
+          "confirm": {
+            "description": "Apply only when true and expectedPlanHash matches the exact preview.",
+            "type": "boolean"
+          },
+          "expectedPlanHash": {
+            "description": "SHA-256 planHash from the preview of this exact payload, required for application.",
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "campaignId": {
+            "description": "Campaign whose own target changes. Use exactly one of campaignId, adGroupId, biddingStrategyId.",
+            "type": "string",
+            "pattern": "^\\d{1,20}$"
+          },
+          "adGroupId": {
+            "description": "Ad group whose target override changes (Search, Display, Demand Gen; Performance Max has no ad groups).",
+            "type": "string",
+            "pattern": "^\\d{1,20}$"
+          },
+          "biddingStrategyId": {
+            "description": "Portfolio bid strategy of this customer: the target changes for every campaign using it, listed in the preview.",
+            "type": "string",
+            "pattern": "^\\d{1,20}$"
+          },
+          "targetCpa": {
+            "description": "New target CPA in the account currency, e.g. 25.5. For Target CPA and Maximize conversions.",
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "targetRoasPercent": {
+            "description": "New target ROAS in percent, as Google Ads shows it: 350 means 3.50 of conversion value per unit spent. For Target ROAS and Maximize conversion value.",
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "maximum": 100000
+          },
+          "clearTarget": {
+            "description": "true removes the optional target of Maximize conversions or Maximize conversion value, or an ad group's override. Use instead of a value.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "customerId",
+          "currency"
         ],
         "$schema": "http://json-schema.org/draft-07/schema#"
       },
@@ -3668,6 +5068,7 @@
                   "enum": [
                     "conversionActionOperation",
                     "campaignBudgetOperation",
+                    "biddingStrategyOperation",
                     "campaignOperation",
                     "adGroupOperation",
                     "adGroupAdOperation",
@@ -3675,10 +5076,19 @@
                     "assetOperation",
                     "assetGroupOperation",
                     "assetGroupAssetOperation",
+                    "assetGroupSignalOperation",
+                    "audienceOperation",
                     "campaignAssetOperation",
+                    "adGroupAssetOperation",
                     "campaignCriterionOperation",
                     "adGroupCriterionOperation",
-                    "assetGroupListingGroupFilterOperation"
+                    "sharedSetOperation",
+                    "sharedCriterionOperation",
+                    "campaignSharedSetOperation",
+                    "assetGroupListingGroupFilterOperation",
+                    "customConversionGoalOperation",
+                    "conversionGoalCampaignConfigOperation",
+                    "campaignConversionGoalOperation"
                   ]
                 },
                 "create": {
@@ -3716,7 +5126,7 @@
             "pattern": "^[\\d-]+$"
           },
           "testAccountOnly": {
-            "description": "Require Google's customer.test_account=true before any mutation. Use true for acceptance tests.",
+            "description": "Only for accounts Google flags test_account (under a test manager); true refuses an ordinary account used for tests.",
             "type": "boolean"
           },
           "validateOnly": {

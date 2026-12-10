@@ -1,8 +1,8 @@
 {
   "name": "@getmcpads/google-ads-mcp-server",
-  "version": "2.1.2",
+  "version": "2.2.0",
   "mcpName": "com.getmcpads/google-ads",
-  "description": "Google Ads MCP server: 35 read tools, 13 opt-in preview-first writes.",
+  "description": "Google Ads MCP server: 36 read tools, 22 opt-in preview-first writes.",
   "license": "Apache-2.0",
   "type": "module",
   "main": "./dist/index.js",
