@@ -10,6 +10,7 @@
 - `google_ads_apply_plan` accepts portfolio bid strategies, shared negative keyword lists and their campaign links, asset group signals, audiences, ad group assets and campaign conversion goals. The goals Google creates with each campaign can only be updated. A location or language criterion given as a bare constant is rewritten into the object Google expects.
 - Write refusals are conclusive: a 4xx reply, or a failure before the request is sent, returns `outcome: "rejected"` with nothing applied. A quota refusal returns `outcome: "rate_limited"` with the time to send the same request again. An ambiguous reply to a simple status, name, schedule or budget update is settled by reading the entities back, never by sending the write again.
 - Google's error details, such as the minimum budget it accepts, are kept in write errors. The `testAccountOnly` description now says it applies only to accounts Google flags as test accounts.
+- Update the lockfile to `hono` 4.13.24, `@hono/node-server` 2.1.11 and `cross-spawn` 7.1.2, which fix the advisories GHSA-ghv9-86vm-4v8m, GHSA-jpvv-r467-5p4w and GHSA-4m76-xfj5-7975 among others. `npm audit --omit=dev` reports no vulnerability again.
 
 ## 2.1.2 - 2026-11-08 - Maintainer metadata update
 - List the getmcpads team as maintainer in `package.json`, the README and `SOURCE_SYNC.md`.
