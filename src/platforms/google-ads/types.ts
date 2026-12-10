@@ -992,8 +992,17 @@ export class GoogleAdsApiException extends Error {
     this.errors = errors || [];
   }
 
+  /**
+   * Google refused a metric, not the credentials. The auction insights metrics
+   * are not publicly available in the Google Ads API and answer 403
+   * METRIC_ACCESS_DENIED on every account. Re-authenticating changes nothing.
+   */
+  get isRestrictedMetricError(): boolean {
+    return this.code === 403 && this.errors.some((e) => e.errorCode?.["authorizationError"] === "METRIC_ACCESS_DENIED");
+  }
+
   get isAuthError(): boolean {
-    return this.code === 401 || this.code === 403;
+    return (this.code === 401 || this.code === 403) && !this.isRestrictedMetricError;
   }
 
   get isRateLimitError(): boolean {
@@ -1009,6 +1018,11 @@ export class GoogleAdsApiException extends Error {
   }
 
   get suggestion(): string {
+    if (this.isRestrictedMetricError) {
+      return "Google reserves these metrics for allowlisted developers: the auction insights metrics (auction_insight_*) are not publicly available in the Google Ads API, so re-authenticating changes nothing. " +
+        "Use the impression share metrics (search_impression_share, search_rank_lost_impression_share, search_budget_lost_impression_share, search_top_impression_share, search_absolute_top_impression_share), " +
+        "or the Auction insights report in the Google Ads interface, which can be scheduled by email.";
+    }
     if (this.isAuthError) return "Re-authenticate with Google Ads";
     if (this.isRateLimitError) return "Wait and retry -- rate limit exceeded";
     if (this.isQuotaError) return "Quota exceeded -- reduce query frequency";

@@ -15,6 +15,7 @@ import { GOOGLE_ADS_API_VERSION, stripCustomerId, type GoogleAdsRow } from "./ty
 import { registerGoogleAdsKeywordPlannerTools } from "./keyword-planner.js";
 import { registerGoogleAdsDiscoveryTools } from "./discovery-tools.js";
 import { registerGoogleAdsReadOnlyRpcTool } from "./read-rpc.js";
+import { registerGoogleAdsAdPreviewTool } from "./ad-preview.js";
 import { tokenSourceFor } from "../../core/google-oauth.js";
 import { AccountNotAllowedError, accountIsAllowed } from "../../core/account-scope.js";
 
@@ -1052,6 +1053,8 @@ Use google-ads://metrics for available metrics, google-ads://dimensions for dime
           if (campaignId) where.push(`campaign_search_term_insight.campaign_id = ${campaignId}`);
           if (adGroupId) where.push(`segments.ad_group = 'customers/${cleanCustomerId}/adGroups/${adGroupId}'`);
           if (searchTermContains) warnings.push("searchTermContains is ignored for campaign_search_term_insight because this report exposes category labels, not raw terms.");
+          // The v26 field reference lists no cost metric for campaign_search_term_insight:
+          // metrics.cost_micros is refused when selected from it.
 
           gaql = oneLineGaql(`
             SELECT
@@ -1064,7 +1067,6 @@ Use google-ads://metrics for available metrics, google-ads://dimensions for dime
               campaign.name,
               metrics.impressions,
               metrics.clicks,
-              metrics.cost_micros,
               metrics.conversions,
               metrics.conversions_value,
               metrics.ctr
@@ -2123,4 +2125,5 @@ Use google-ads://metrics for available metrics, google-ads://dimensions for dime
   registerGoogleAdsKeywordPlannerTools(server, client, ok);
   registerGoogleAdsDiscoveryTools(server, client, ok);
   registerGoogleAdsReadOnlyRpcTool(server, client, ok);
+  registerGoogleAdsAdPreviewTool(server, client, ok);
 }

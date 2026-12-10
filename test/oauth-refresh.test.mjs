@@ -122,3 +122,60 @@ test("reads and writes share one token source, so a revoked token is met once", 
     stub.restore();
   }
 });
+
+test("a 401 from the API drops the cached token and retries once with a new one", async () => {
+  let tokens = 0;
+  const seen = [];
+  const stub = stubFetch((url, init) => {
+    if (url.includes("oauth2")) {
+      tokens += 1;
+      return json({ access_token: `access-${tokens}`, expires_in: 3600 });
+    }
+    seen.push(init.headers.Authorization);
+    if (init.headers.Authorization === "Bearer access-1") {
+      return json({ error: { code: 401, status: "UNAUTHENTICATED", message: "Request had invalid authentication credentials." } }, 401);
+    }
+    return json([{ results: [{ campaign: { id: "42", name: "Search" } }] }]);
+  });
+  const config = { developerToken: "dev", ...credentials, logLevel: "error", loginCustomerId: "1112223333" };
+  const server = createServer(config);
+  const client = new Client({ name: "oauth-test", version: "1" });
+  const [a, b] = InMemoryTransport.createLinkedPair();
+  await server.connect(a);
+  await client.connect(b);
+  try {
+    const result = await client.callTool({ name: "google_ads_get_campaigns", arguments: { customerId: "1234567890" } });
+    assert.notEqual(result.isError, true, result.content[0].text);
+    assert.deepEqual(seen, ["Bearer access-1", "Bearer access-2"]);
+    assert.equal(tokens, 2);
+  } finally {
+    await client.close();
+    await server.close();
+    stub.restore();
+  }
+});
+
+test("a second 401 is returned, not retried again", async () => {
+  let api = 0;
+  const stub = stubFetch((url) => {
+    if (url.includes("oauth2")) return json({ access_token: "access", expires_in: 3600 });
+    api += 1;
+    return json({ error: { code: 401, status: "UNAUTHENTICATED", message: "Request had invalid authentication credentials." } }, 401);
+  });
+  const config = { developerToken: "dev", ...credentials, logLevel: "error", loginCustomerId: "1112223333" };
+  const server = createServer(config);
+  const client = new Client({ name: "oauth-test", version: "1" });
+  const [a, b] = InMemoryTransport.createLinkedPair();
+  await server.connect(a);
+  await client.connect(b);
+  try {
+    const result = await client.callTool({ name: "google_ads_get_campaigns", arguments: { customerId: "1234567890" } });
+    assert.equal(result.isError, true);
+    assert.equal(api, 2);
+    assert.match(result.content[0].text, /"isAuth": true/);
+  } finally {
+    await client.close();
+    await server.close();
+    stub.restore();
+  }
+});

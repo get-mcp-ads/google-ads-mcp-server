@@ -62,7 +62,8 @@ export function formatMcpToolError(error: unknown): { content: Array<{ type: "te
           status,
           requestId,
           isRateLimit: code === 429 || status === "RESOURCE_EXHAUSTED",
-          isAuth: code === 401 || code === 403,
+          // A metric Google keeps to allowlisted developers is not a credential problem.
+          isAuth: typeof record["isAuthError"] === "boolean" ? record["isAuthError"] : code === 401 || code === 403,
           suggestion,
           details,
         }, null, 2) }],

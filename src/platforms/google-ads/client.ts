@@ -210,7 +210,31 @@ export class GoogleAdsClient {
     return undefined;
   }
 
+  /**
+   * Send one request, and once more with a fresh access token when Google
+   * answers 401. A cached token can be revoked before it expires. A refusal
+   * from the token endpoint itself is a different error class and is never
+   * retried, so a revoked refresh token still reaches the re-authorization
+   * message.
+   */
   private async request<T>(
+    url: string,
+    options: RequestInit = {},
+    beforeAttempt?: () => Promise<void>,
+    deadlineAtMs?: number,
+    loginCustomerId?: string,
+    scope: RequestScope = "account"
+  ): Promise<T> {
+    try {
+      return await this.requestOnce<T>(url, options, beforeAttempt, deadlineAtMs, loginCustomerId, scope);
+    } catch (error) {
+      if (!(error instanceof GoogleAdsApiException) || error.code !== 401) throw error;
+      this.tokenSource.invalidate();
+      return this.requestOnce<T>(url, options, beforeAttempt, deadlineAtMs, loginCustomerId, scope);
+    }
+  }
+
+  private async requestOnce<T>(
     url: string,
     options: RequestInit = {},
     beforeAttempt?: () => Promise<void>,

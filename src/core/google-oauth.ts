@@ -7,6 +7,8 @@ import { MAX_SMALL_RESPONSE_BYTES, readBoundedJson } from "./http.js";
 
 export const GOOGLE_TOKEN_URL = "https://oauth2.googleapis.com/token";
 const TOKEN_TIMEOUT_MS = 15_000;
+/** Renewed early enough that a long report never starts with a token about to expire. */
+const RENEW_BEFORE_EXPIRY_MS = 5 * 60_000;
 
 /**
  * Token endpoint errors after which this refresh token never works again.
@@ -65,7 +67,7 @@ export class GoogleTokenSource {
 
   async getAccessToken(): Promise<string> {
     if (this.refused) throw this.refused;
-    if (this.accessToken && Date.now() < this.expiresAt - 60_000) return this.accessToken;
+    if (this.accessToken && Date.now() < this.expiresAt - RENEW_BEFORE_EXPIRY_MS) return this.accessToken;
     this.pending ??= this.refresh().finally(() => { this.pending = undefined; });
     return this.pending;
   }

@@ -15,10 +15,10 @@ export function registerGoogleAds(server: McpServer, config: GoogleAdsConfig): v
   registerGoogleAdsTools(server, config);
   registerGoogleVideoReads(server as never, config as never);
   registerGoogleAdsResources(server);
-  logger.info("google-ads", "Registered 35 read tools and 5 resources");
+  logger.info("google-ads", "Registered 36 read tools and 5 resources");
 
   if (config.enableWrites) {
     registerGoogleAdsWrites(server as never, config as never);
-    logger.info("google-ads", "Registered 13 write tools (every one previews before it applies)");
+    logger.info("google-ads", "Registered 22 write tools (every one previews before it applies)");
   }
 }

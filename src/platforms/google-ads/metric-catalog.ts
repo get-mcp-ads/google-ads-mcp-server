@@ -4,9 +4,9 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 // ============================================
-// GOOGLE ADS API v23 METRIC CATALOG
+// GOOGLE ADS API v26 METRIC CATALOG
 // Complete catalog of 120+ Google Ads metrics
-// Based on Google Ads API v23 GAQL metric fields
+// Based on Google Ads API v26 GAQL metric fields
 // ============================================
 
 import {
@@ -1461,70 +1461,6 @@ const VIDEO_METRICS: GoogleAdsMetricDefinition[] = [
     ],
   },
   {
-    key: "videoViewsP25",
-    name: "Video Views (25%)",
-    description: "Number of times your video played to 25% of its length.",
-    category: "video",
-    format: "number",
-    apiField: "metrics.video_quartile_p25",
-    type: "api",
-    compatibleResources: [
-      "campaign",
-      "ad_group",
-      "ad_group_ad",
-      "video",
-      "customer",
-    ],
-  },
-  {
-    key: "videoViewsP50",
-    name: "Video Views (50%)",
-    description: "Number of times your video played to 50% of its length.",
-    category: "video",
-    format: "number",
-    apiField: "metrics.video_quartile_p50",
-    type: "api",
-    compatibleResources: [
-      "campaign",
-      "ad_group",
-      "ad_group_ad",
-      "video",
-      "customer",
-    ],
-  },
-  {
-    key: "videoViewsP75",
-    name: "Video Views (75%)",
-    description: "Number of times your video played to 75% of its length.",
-    category: "video",
-    format: "number",
-    apiField: "metrics.video_quartile_p75",
-    type: "api",
-    compatibleResources: [
-      "campaign",
-      "ad_group",
-      "ad_group_ad",
-      "video",
-      "customer",
-    ],
-  },
-  {
-    key: "videoViewsP100",
-    name: "Video Views (100%)",
-    description: "Number of times your video played to 100% of its length.",
-    category: "video",
-    format: "number",
-    apiField: "metrics.video_quartile_p100",
-    type: "api",
-    compatibleResources: [
-      "campaign",
-      "ad_group",
-      "ad_group_ad",
-      "video",
-      "customer",
-    ],
-  },
-  {
     key: "averageTimeOnSite",
     name: "Avg. Time on Site",
     description: "Average duration of all sessions on the website from ad clicks, in seconds.",
@@ -1968,7 +1904,7 @@ const COMPETITIVE_METRICS: GoogleAdsMetricDefinition[] = [
   {
     key: "auctionInsightSearchImpressionShare",
     name: "Auction Insight: Search IS",
-    description: "Your search impression share compared to competitors in auction insights.",
+    description: "Your search impression share compared to competitors in auction insights. Not publicly available: Google keeps it to allowlisted developers and refuses it (METRIC_ACCESS_DENIED).",
     category: "competitive",
     format: "percentage",
     apiField: "metrics.auction_insight_search_impression_share",
@@ -1978,7 +1914,7 @@ const COMPETITIVE_METRICS: GoogleAdsMetricDefinition[] = [
   {
     key: "auctionInsightSearchOverlapRate",
     name: "Auction Insight: Overlap Rate",
-    description: "How often a competitor's ad received an impression when your ad also received one.",
+    description: "How often a competitor's ad received an impression when your ad also received one. Not publicly available: Google keeps it to allowlisted developers and refuses it (METRIC_ACCESS_DENIED).",
     category: "competitive",
     format: "percentage",
     apiField: "metrics.auction_insight_search_overlap_rate",
@@ -1988,7 +1924,7 @@ const COMPETITIVE_METRICS: GoogleAdsMetricDefinition[] = [
   {
     key: "auctionInsightSearchPositionAboveRate",
     name: "Auction Insight: Position Above Rate",
-    description: "How often a competitor's ad was shown above yours in the same auction.",
+    description: "How often a competitor's ad was shown above yours in the same auction. Not publicly available: Google keeps it to allowlisted developers and refuses it (METRIC_ACCESS_DENIED).",
     category: "competitive",
     format: "percentage",
     apiField: "metrics.auction_insight_search_position_above_rate",
@@ -1998,7 +1934,7 @@ const COMPETITIVE_METRICS: GoogleAdsMetricDefinition[] = [
   {
     key: "auctionInsightSearchTopOfPageRate",
     name: "Auction Insight: Top of Page Rate",
-    description: "How often a competitor's ad appeared at the top of the page.",
+    description: "How often a competitor's ad appeared at the top of the page. Not publicly available: Google keeps it to allowlisted developers and refuses it (METRIC_ACCESS_DENIED).",
     category: "competitive",
     format: "percentage",
     apiField: "metrics.auction_insight_search_top_of_page_rate",
@@ -2008,7 +1944,7 @@ const COMPETITIVE_METRICS: GoogleAdsMetricDefinition[] = [
   {
     key: "auctionInsightSearchAbsoluteTopOfPageRate",
     name: "Auction Insight: Abs. Top Rate",
-    description: "How often a competitor's ad appeared at the absolute top of the page.",
+    description: "How often a competitor's ad appeared at the absolute top of the page. Not publicly available: Google keeps it to allowlisted developers and refuses it (METRIC_ACCESS_DENIED).",
     category: "competitive",
     format: "percentage",
     apiField: "metrics.auction_insight_search_absolute_top_of_page_rate",
@@ -2018,7 +1954,7 @@ const COMPETITIVE_METRICS: GoogleAdsMetricDefinition[] = [
   {
     key: "auctionInsightSearchOutrankingShare",
     name: "Auction Insight: Outranking Share",
-    description: "Percentage of auctions where your ad ranked higher than a competitor or showed when they did not.",
+    description: "Percentage of auctions where your ad ranked higher than a competitor or showed when they did not. Not publicly available: Google keeps it to allowlisted developers and refuses it (METRIC_ACCESS_DENIED).",
     category: "competitive",
     format: "percentage",
     apiField: "metrics.auction_insight_search_outranking_share",
