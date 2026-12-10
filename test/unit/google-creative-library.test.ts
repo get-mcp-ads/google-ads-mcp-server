@@ -4,11 +4,12 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { collect } from "./catalogue";
 
 /**
- * Handlers de la bibliothèque créative Google Ads, exercés avec fetch mocké
- * sur des exemples synthétiques compatibles avec Google Ads v26 : images simgad stables, vidéos = assets YouTube (aucun fichier,
- * embed + vignettes publiques), ads Demand Gen référençant leurs assets.
- * Particularité du client : un premier fetch d'échange OAuth précède chaque
- * session, et searchStream renvoie un TABLEAU de batches [{results: [...]}].
+ * Google Ads creative library handlers, run with a mocked fetch on synthetic
+ * samples that match Google Ads v26: stable simgad images, videos as YouTube
+ * assets (no file, embed + public thumbnails), Demand Gen ads that reference
+ * their assets.
+ * Client detail: an OAuth exchange fetch comes first in each session, and
+ * searchStream returns an ARRAY of batches [{results: [...]}].
  */
 
 const CONFIG = {
@@ -22,7 +23,7 @@ type ToolResult = { content: [{ type: "text"; text: string }]; isError?: boolean
 
 function googleTool(name: string) {
   const tool = collect("google_ads", CONFIG).find((t) => t.name === name);
-  if (!tool) throw new Error(`tool ${name} introuvable dans le registre google_ads`);
+  if (!tool) throw new Error(`tool ${name} not found in the google_ads registry`);
   return tool;
 }
 
@@ -35,7 +36,7 @@ function jsonResponse(body: unknown): Response {
   return new Response(JSON.stringify(body), { status: 200, headers: { "content-type": "application/json" } });
 }
 
-/** Mock fetch : répond au refresh OAuth, puis délègue les searchStream successifs. */
+/** Mock fetch: answers the OAuth refresh, then serves the successive searchStream calls. */
 function stubGoogleFetch(streamBatches: unknown[][]) {
   let streamCall = 0;
   const gaqlQueries: string[] = [];
@@ -84,7 +85,7 @@ afterEach(() => {
 });
 
 describe("google_ads_list_image_assets", () => {
-  it("liste la bibliothèque d'images via FROM asset avec filtres échappés", async () => {
+  it("lists the image library through FROM asset with escaped filters", async () => {
     const { gaqlQueries } = stubGoogleFetch([[{ results: [IMAGE_ROW] }]]);
 
     const result = (await googleTool("google_ads_list_image_assets").handler({
@@ -107,7 +108,7 @@ describe("google_ads_list_image_assets", () => {
 });
 
 describe("google_ads_list_video_assets", () => {
-  it("dérive watch, embed et vignettes publiques depuis le youtube_video_id", async () => {
+  it("derives watch, embed and public thumbnail URLs from the youtube_video_id", async () => {
     stubGoogleFetch([[{ results: [VIDEO_ROW] }]]);
 
     const result = (await googleTool("google_ads_list_video_assets").handler({
@@ -126,7 +127,7 @@ describe("google_ads_list_video_assets", () => {
 });
 
 describe("google_ads_get_demand_gen_assets", () => {
-  it("résout les assets référencés par les ads Demand Gen en une seconde requête", async () => {
+  it("resolves the assets referenced by Demand Gen ads in a second query", async () => {
     const adRow = {
       campaign: { id: "23275919694", name: "20251119 - DemandGen - Black Friday" },
       adGroup: { id: "200000000001", name: "Prospection" },
@@ -175,7 +176,7 @@ describe("google_ads_get_demand_gen_assets", () => {
     expect(imageResolved.imageAsset).toBeTruthy();
   });
 
-  it("dégrade proprement quand la résolution d'assets échoue", async () => {
+  it("degrades cleanly when asset resolution fails", async () => {
     const adRow = {
       campaign: { id: "1", name: "DG" },
       adGroupAd: { ad: { id: "9", type: "DEMAND_GEN_VIDEO_RESPONSIVE_AD", demandGenVideoResponsiveAd: { videos: [{ asset: "customers/1234567890/assets/111" }] } } },
@@ -206,13 +207,13 @@ describe("google_ads_get_demand_gen_assets", () => {
   });
 });
 
-describe("ce qu'une limite renvoie vraiment", () => {
-  it("trie du plus récent au plus ancien, sur les deux bibliothèques", async () => {
-    // Sans ORDER BY, Google rend un ordre non garanti et une LIMIT en découpe
-    // une tranche arbitraire, en pratique les plus anciens identifiants. Un
-    // agent a ainsi conclu d'un `limit: 50` que le compte n'avait presque que
-    // des créas auto-générées : il regardait le fond de tiroir de 2022 sur un
-    // compte qui en contient 2 295.
+describe("what a limit really returns", () => {
+  it("sorts newest first in both libraries", async () => {
+    // Without ORDER BY, Google returns no guaranteed order and a LIMIT cuts an
+    // arbitrary slice, in practice the oldest IDs. An agent once concluded
+    // from `limit: 50` that an account held almost only auto-generated
+    // creatives: it was looking at the oldest items of an account that holds
+    // thousands.
     const source = readFileSync(
       join(__dirname, "../..", "src/platforms/google-ads/tools.ts"),
       "utf8",
@@ -224,10 +225,10 @@ describe("ce qu'une limite renvoie vraiment", () => {
     }
   });
 
-  it("dit que la bibliothèque n'est pas un rapport de diffusion", () => {
-    // La question posée était « les assets qui ont dépensé en juillet ». La
-    // bibliothèque ne sait pas y répondre, et ne le disait pas : elle rendait
-    // tout le stock, ce qui ressemble à une réponse.
+  it("says the library is not a delivery report", () => {
+    // The question was "the assets that spent in July". The library cannot
+    // answer that, and did not say so: it returned the whole stock, which
+    // looks like an answer.
     const source = readFileSync(
       join(__dirname, "../..", "src/platforms/google-ads/tools.ts"),
       "utf8",

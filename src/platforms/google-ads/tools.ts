@@ -252,9 +252,9 @@ function assetIdFromResourceName(value: unknown): string | undefined {
 }
 
 /**
- * URLs dérivées d'un asset YouTube : l'API Google Ads n'expose aucun fichier
- * vidéo (les vidéos PMax/DemandGen vivent sur YouTube et leurs ToS interdisent
- * le téléchargement); on affiche via embed et vignettes publiques stables.
+ * URLs derived from a YouTube asset: the Google Ads API exposes no video file
+ * (PMax/DemandGen videos live on YouTube and its ToS forbid downloading them),
+ * so they are shown through the embed and stable public thumbnails.
  */
 function youtubeDerivedUrls(videoId: unknown): Record<string, string> | undefined {
   if (typeof videoId !== "string" || !/^[A-Za-z0-9_-]{5,20}$/.test(videoId)) return undefined;
@@ -266,7 +266,7 @@ function youtubeDerivedUrls(videoId: unknown): Record<string, string> | undefine
   };
 }
 
-/** Collecte récursivement toutes les références customers/X/assets/ID d'un sous-arbre. */
+/** Recursively collects every customers/X/assets/ID reference in a subtree. */
 function collectAssetIds(value: unknown, into: Set<string>): void {
   const id = assetIdFromResourceName(value);
   if (id) {
@@ -2045,7 +2045,7 @@ Use google-ads://metrics for available metrics, google-ads://dimensions for dime
           },
         ]);
 
-        // Résolution des assets référencés (images stables + IDs YouTube).
+        // Resolve the referenced assets (stable images + YouTube IDs).
         const referencedIds = new Set<string>();
         for (const row of ads.rows) {
           const ad = recordOf(recordOf(recordOf(row)?.adGroupAd)?.ad);

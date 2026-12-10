@@ -20,12 +20,12 @@ function ko(message: string) {
 }
 
 /**
- * Toute écriture est un aperçu tant que `confirm` n'est pas vrai.
+ * Every write is a preview until `confirm` is true.
  *
- * C'est un assistant qui compose ces appels : il peut se tromper de compte, de
- * campagne ou d'ordre de grandeur sur un budget. Un aperçu obligatoire rend
- * l'erreur visible avant qu'elle ne coûte de l'argent, et donne à l'humain le
- * point d'arrêt que le protocole ne garantit pas.
+ * An assistant composes these calls: it can pick the wrong account, the wrong
+ * campaign or the wrong order of magnitude for a budget. A mandatory preview
+ * makes the mistake visible before it costs money, and gives the human the
+ * stopping point that the protocol does not guarantee.
  */
 function preview(action: string, details: Record<string, unknown>) {
   return ok({
@@ -50,7 +50,7 @@ const WRITE_TIMEOUT_MS = 60_000;
 const customerIdSchema = z.string().regex(/^\d[\d-]*\d$|^\d$/, "Expected a numeric Google Ads customer ID, with or without dashes");
 const numericIdSchema = z.string().regex(/^\d+$/, "Expected a numeric Google Ads ID");
 
-async function request(url: string, init: RequestInit, contexte: string, allowed?: readonly string[]): Promise<unknown> {
+async function request(url: string, init: RequestInit, context: string, allowed?: readonly string[]): Promise<unknown> {
   assertUrlAccountAllowed(allowed, url);
   let response: Response;
   try {
@@ -58,18 +58,18 @@ async function request(url: string, init: RequestInit, contexte: string, allowed
   } catch (error) {
     if (error instanceof Error && error.name === "TimeoutError") {
       // No retry: the change may have reached Google before the reply was lost.
-      throw new Error(`${contexte}: Google Ads did not answer within ${WRITE_TIMEOUT_MS / 1000} seconds. The change may have been applied. Read the account before trying again.`);
+      throw new Error(`${context}: Google Ads did not answer within ${WRITE_TIMEOUT_MS / 1000} seconds. The change may have been applied. Read the account before trying again.`);
     }
     throw error;
   }
-  const parsed = await readBoundedJson(response, response.ok ? MAX_API_RESPONSE_BYTES : MAX_SMALL_RESPONSE_BYTES, contexte);
+  const parsed = await readBoundedJson(response, response.ok ? MAX_API_RESPONSE_BYTES : MAX_SMALL_RESPONSE_BYTES, context);
   if (!response.ok) {
     if (url.startsWith(ADS_BASE + "/")) {
       const error = (parsed as { error?: { message?: string; details?: { errors?: { errorCode?: unknown; message?: string; location?: unknown }[] }[] } })?.error;
       const details = error?.details?.flatMap(d => d.errors ?? []).map(e => ({ code: e.errorCode, message: e.message, location: e.location }));
-      throw new Error(`${contexte}: ${JSON.stringify(details?.length ? details : error?.message ?? parsed).slice(0, 3000)}`);
+      throw new Error(`${context}: ${JSON.stringify(details?.length ? details : error?.message ?? parsed).slice(0, 3000)}`);
     }
-    throw new Error(`${contexte} : ${typeof parsed === "string" ? parsed.slice(0, 300) : JSON.stringify(parsed).slice(0, 300)}`);
+    throw new Error(`${context} : ${typeof parsed === "string" ? parsed.slice(0, 300) : JSON.stringify(parsed).slice(0, 300)}`);
   }
   return parsed;
 }
@@ -82,7 +82,7 @@ export function registerGoogleAdsWrites(c: Collector, config: Record<string, str
   // when Google has revoked the refresh token.
   const tokens = tokenSourceFor(config as never, "GOOGLE_ADS_REFRESH_TOKEN");
   const allowed = (config as unknown as { allowedAccountIds?: readonly string[] }).allowedAccountIds;
-  const send = (url: string, init: RequestInit, contexte: string) => request(url, init, contexte, allowed);
+  const send = (url: string, init: RequestInit, context: string) => request(url, init, context, allowed);
 
   const headers = async (loginCustomerId?: string) => {
     const h: Record<string, string> = {

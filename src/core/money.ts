@@ -1,23 +1,22 @@
 /** Copyright 2026 GetMCPAds. SPDX-License-Identifier: Apache-2.0 */
 /**
- * Conversions de montants vers l'unité attendue par chaque plateforme.
+ * Converts amounts into the unit each platform expects.
  *
- * Un assistant qui compose un appel raisonne en euros. Les quatre plateformes
- * attendent quatre unités différentes, et se tromper d'unité ne produit pas
- * une erreur : Google accepte volontiers un budget de 12 micros, soit 0,000012
- * unité, ou de 12 000 000 000 micros si le facteur est appliqué deux fois.
- * L'appel réussit, et c'est le compte du client qui encaisse.
+ * An assistant composing a call thinks in currency units. The four platforms
+ * expect four different units, and a wrong unit does not raise an error:
+ * Google accepts a budget of 12 micros, which is 0.000012 of a unit, or of
+ * 12,000,000,000 micros if the factor is applied twice. The call succeeds and
+ * the advertiser's account pays for it.
  *
- * D'où des fonctions nommées, testées, plutôt que des multiplications posées
- * en ligne dans chaque outil.
+ * Hence named, tested functions instead of inline multiplications in each tool.
  */
 
-/** Un montant que la plateforme peut recevoir : positif, fini, raisonnable. */
+/** An amount the platform can receive: positive, finite, reasonable. */
 function guard(amount: number, currency: string): number {
   if (!Number.isFinite(amount)) throw new Error(`Amount must be a finite number, received ${amount}.`);
   if (amount <= 0) throw new Error(`Amount must be greater than zero, received ${amount}.`);
-  // Un million d'unités de devise par jour n'est pas un budget, c'est une
-  // faute de frappe ou une double conversion.
+  // A million currency units a day is not a budget, it is a typo or a
+  // double conversion.
   if (amount > 1_000_000) {
     throw new Error(
       `Amount ${amount} ${currency} is above the safety ceiling of 1,000,000. ` +
@@ -27,28 +26,27 @@ function guard(amount: number, currency: string): number {
   return amount;
 }
 
-/** Google Ads : micro-unités de la devise du compte. */
+/** Google Ads: micro units of the account currency. */
 export function toMicros(amount: number): number {
   return Math.round(guard(amount, "units") * 1_000_000);
 }
 
 /**
- * Pinterest : micro-unités de la devise du compte, comme Google Ads.
+ * Pinterest: micro units of the account currency, like Google Ads.
  *
- * Les champs s'appellent `*_in_micro_currency` et `daily_spend_cap` suit la
- * même échelle. La passerelle a longtemps converti en millièmes : un plafond
- * demandé à 50 EUR partait à 0,05 EUR, la campagne s'arrêtait aussitôt et
- * l'appel répondait pourtant « appliqué ».
+ * The fields are named `*_in_micro_currency` and `daily_spend_cap` uses the
+ * same scale. Converting to thousandths instead would send a 50 EUR cap as
+ * 0.05 EUR: the campaign stops at once while the call still reports success.
  */
 export function toMicroCurrency(amount: number): number {
   return Math.round(guard(amount, "units") * 1_000_000);
 }
 
 /**
- * Meta : sous-unité de la devise du compte, en entier.
+ * Meta: minor unit of the account currency, as an integer.
  *
- * Le facteur dépend de la devise. Le yen et le won n'ont pas de sous-unité,
- * donc y envoyer 1250 pour 12,50 multiplierait la dépense par cent.
+ * The factor depends on the currency. The yen and the won have no minor unit,
+ * so sending 1250 for 12.50 would multiply the spend by a hundred.
  */
 const ZERO_DECIMAL = new Set(["JPY", "KRW", "CLP", "ISK", "VND", "UGX", "PYG", "RWF", "XOF", "XAF", "XPF", "BIF", "DJF", "GNF", "KMF", "MGA", "VUV"]);
 
@@ -59,7 +57,7 @@ export function toMinorUnits(amount: number, currency: string): number {
   return Math.round(guard(amount, code) * factor);
 }
 
-/** TikTok reçoit le montant tel quel, dans la devise du compte. */
+/** TikTok takes the amount as is, in the account currency. */
 export function toPlainAmount(amount: number): number {
   return Number(guard(amount, "units").toFixed(2));
 }

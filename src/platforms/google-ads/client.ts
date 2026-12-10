@@ -110,11 +110,11 @@ export class GoogleAdsClient {
   private readonly allowedAccountIds?: readonly string[];
   private readonly tokenSource: GoogleTokenSource;
   /**
-   * Le gestionnaire résolu pour un compte, ou `undefined` s'il n'en a pas.
+   * The resolved manager for an account, or `undefined` if it has none.
    *
-   * La distinction compte : `undefined` mémorisé veut dire « on a cherché et il
-   * n'y en a pas », ce qui évite de refaire la découverte à chaque appel sur un
-   * compte accessible en direct.
+   * The distinction matters: a cached `undefined` means "we looked and there
+   * is none", which avoids repeating discovery on every call for an account
+   * that is accessible directly.
    */
   private managerCache = new Map<string, string | undefined>();
   private rateLimiter = new RateLimiter();
